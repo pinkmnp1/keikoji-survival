@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ケーコジ1日サバイバル｜総合判断を回避せよ</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --surface: #101724;
+    --surface-2: #172133;
+    --border: rgba(52, 211, 153, 0.25);
+    --border-soft: rgba(255, 255, 255, 0.09);
+    --text: #eef2f7;
+    --muted: #8b9bb4;
+    --emerald: #34d399;
+    --emerald-dim: rgba(52, 211, 153, 0.14);
+    --amber: #fbbf24;
+    --amber-dim: rgba(251, 191, 36, 0.14);
+    --danger: #f43f5e;
+    --danger-dim: rgba(244, 63, 94, 0.16);
+    --cyan: #38bdf8;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(180deg, #0b1220 0%, var(--bg) 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .app {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--emerald);
+    background: var(--emerald-dim);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
+  .x-link {
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+  }
+  .icon-btn {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    color: var(--text);
+    font-size: 12px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  /* Visual Banner */
+  .banner-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border-soft);
+    background: var(--surface);
+  }
+  .banner-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center 20%;
+    display: block;
+    filter: contrast(1.03) brightness(0.94);
+  }
+  .banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(7, 11, 18, 0.94) 0%, rgba(7, 11, 18, 0.15) 55%, transparent 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px 14px;
+  }
+  .banner-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--emerald);
+    letter-spacing: 0.06em;
+  }
+  .banner-title {
+    margin: 2px 0 0;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.25;
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 15px;
+  }
+
+  /* 3-Gauge Dashboard */
+  .gauges {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .gauge-card {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 9px 10px;
+  }
+  .gauge-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .gauge-val {
+    font-size: 16px;
+    font-weight: 900;
+    margin: 3px 0 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bar-track {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease, background-color 0.25s ease;
+  }
+
+  /* Rules / Mode */
+  .rule-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .rule-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .rule-chip strong { display: block; font-size: 12px; margin-bottom: 2px; }
+
+  .btn {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.1s ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-emerald {
+    background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+    color: #032016;
+  }
+  .btn-amber {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    color: #1f1302;
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Play Step */
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .phase-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--emerald-dim);
+    color: var(--emerald);
+  }
+  .phase-tag.event {
+    background: var(--danger-dim);
+    color: var(--danger);
+  }
+  .countdown {
+    font-size: 12px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--amber);
+  }
+  .countdown.urgent { color: var(--danger); }
+
+  .timer-bar-wrap {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    background: var(--amber);
+    transition: width 0.1s linear;
+  }
+
+  .q-title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.4;
+  }
+  .q-context {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 8px; }
+  .choice-btn {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 11px 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.12s ease, transform 0.1s ease;
+  }
+  .choice-btn:active { transform: scale(0.985); }
+  .choice-btn:hover { border-color: var(--emerald); }
+  .choice-main { font-size: 13.5px; font-weight: 800; line-height: 1.35; }
+  .choice-hint { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* Chat Dialogue */
+  .chat-bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chat-msg {
+    max-width: 92%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+  .chat-msg.staff {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-bottom-left-radius: 4px;
+  }
+  .chat-msg.player {
+    align-self: flex-end;
+    background: var(--emerald-dim);
+    border: 1px solid var(--border);
+    color: #e6fff5;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-sender {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--emerald);
+    margin-bottom: 2px;
+  }
+  .chat-msg.player .chat-sender {
+    color: var(--amber);
+    text-align: right;
+  }
+
+  .log-box {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .delta-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .d-chip {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: var(--surface-2);
+  }
+
+  /* Result */
+  .verdict-box {
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  .verdict-box.clear {
+    background: linear-gradient(135deg, rgba(52, 211, 153, 0.16) 0%, rgba(16, 23, 36, 0.9) 100%);
+    border: 1px solid var(--emerald);
+  }
+  .verdict-box.gameover {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.2) 0%, rgba(16, 23, 36, 0.95) 100%);
+    border: 1px solid var(--danger);
+  }
+  .verdict-grade {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .verdict-profit {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--emerald);
+    margin: 4px 0;
+  }
+
+  .list-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    font-size: 12.5px;
+    margin-bottom: 7px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand-pill">📡 MNP遠征サバイバル</div>
+    <div class="top-actions">
+      <a class="x-link" href="https://x.com/pinkmnp1" target="_blank" rel="noopener">𝕏 @pinkmnp1</a>
+      <button class="icon-btn" id="soundBtn">🔊</button>
+    </div>
+  </div>
+
+  <div class="banner-card">
+    <img class="banner-img" id="bannerImg" src="hero.png" alt="キャリアショップ店員">
+    <div class="banner-overlay">
+      <div class="banner-sub" id="bannerSub">HARDCORE MNP SIMULATOR</div>
+      <h1 class="banner-title" id="bannerTitle">ケーコジ1日サバイバル</h1>
+    </div>
+  </div>
+
+  <!-- START VIEW -->
+  <div id="viewStart" class="panel">
+    <div style="font-size:13px; line-height:1.6; color:var(--text);">
+      <strong>19:00の買取屋閉店までに、純利益 +15万円以上を目指せ。</strong><br>
+      <span style="color:var(--muted); font-size:12px;">キャリア店員との駆け引きを制し、時間・利益・警戒度の3つを管理する激ムズ仕様。無理をすると「総合判断（審査落ち）」で即ゲームオーバー。</span>
+    </div>
+
+    <div class="rule-grid">
+      <div class="rule-chip">
+        <strong style="color:var(--danger);">🚨 警戒度100%で即死</strong>
+        短期解約や強引な交渉は一発で審査落ち（利益没収）。
+      </div>
+      <div class="rule-chip">
+        <strong style="color:var(--amber);">⏱️ 各手8秒制限</strong>
+        迷いすぎるとタイムアウトで最悪の選択肢に強制決定。
+      </div>
+      <div class="rule-chip">
+        <strong style="color:var(--cyan);">⚡ ランダム突発イベント</strong>
+        相場暴落や店舗監査を会話で切り抜けろ。
+      </div>
+      <div class="rule-chip">
+        <strong style="color:var(--emerald);">💬 店員とのリアル会話</strong>
+        受け答え次第で隠れCBや警戒度が激変する。
+      </div>
+    </div>
+
+    <button class="btn btn-emerald" id="btnStartHard">🔥 激ムズ本番に挑戦（目標 +15万円）</button>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="btnStartPractice" style="font-size:12.5px; padding:11px;">🛡️ 練習（時間無制限）</button>
+      <button class="btn btn-ghost" id="btnOpenHistory" style="font-size:12.5px; padding:11px;">📖 図鑑＆戦績</button>
+    </div>
+  </div>
+
+  <!-- PLAY VIEW -->
+  <div id="viewPlay" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+    <div class="gauges">
+      <div class="gauge-card">
+        <div class="gauge-head"><span>💰 純利益</span><span id="gProfitGoal">/15万</span></div>
+        <div class="gauge-val" id="gProfitVal" style="color:var(--emerald);">¥0</div>
+        <div class="bar-track"><div class="bar-fill" id="gProfitBar" style="width:0%; background:var(--emerald);"></div></div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-head"><span>⏰ 残り時間</span><span id="gClock">10:00</span></div>
+        <div class="gauge-val" id="gTimeVal" style="color:var(--amber);">540分</div>
+        <div class="bar-track"><div class="bar-fill" id="gTimeBar" style="width:100%; background:var(--amber);"></div></div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-head"><span>🚨 警戒度</span><span>上限100</span></div>
+        <div class="gauge-val" id="gRiskVal" style="color:var(--amber);">30%</div>
+        <div class="bar-track"><div class="bar-fill" id="gRiskBar" style="width:30%; background:var(--amber);"></div></div>
+      </div>
+    </div>
+
+    <div class="panel" id="stepPanel">
+      <div class="step-top">
+        <span class="phase-tag" id="phaseTag">PHASE 1/6</span>
+        <span class="countdown" id="countdownTxt">残り 8.0s</span>
+      </div>
+      <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timerBarFill" style="width:100%;"></div></div>
+      <h2 class="q-title" id="qTitle"></h2>
+      <div class="chat-bubble-wrap" id="qChatWrap"></div>
+      <p class="q-context" id="qContext"></p>
+      <div class="choices" id="choicesWrap"></div>
+    </div>
+
+    <div class="panel hidden" id="fbPanel">
+      <div class="step-top">
+        <span class="phase-tag" id="fbTag">経過レポート</span>
+        <span style="font-size:11px; color:var(--muted);" id="fbTimeNote"></span>
+      </div>
+      <div class="delta-chips" id="deltaChips"></div>
+      <div class="chat-bubble-wrap" id="fbChatWrap"></div>
+      <div class="log-box" id="fbLog"></div>
+      <button class="btn btn-emerald" id="btnNext" style="margin-top:12px;">次のフェーズへ →</button>
+    </div>
+  </div>
+
+  <!-- RESULT VIEW -->
+  <div id="viewResult" class="hidden panel">
+    <div style="border-radius:12px; overflow:hidden; border:1px solid var(--border); margin-bottom:10px; background:#090d16; position:relative;">
+      <img id="resultHeroImg" src="hero.png" alt="結末イラスト" style="width:100%; max-height:240px; object-fit:cover; object-position:center 20%; display:block;">
+      <div style="position:absolute; bottom:0; left:0; right:0; padding:10px 12px; background:linear-gradient(180deg, transparent, rgba(7,11,18,0.92));">
+        <div id="resultEndNo" style="font-size:11px; font-weight:800; color:var(--amber); letter-spacing:0.06em;"></div>
+        <div id="resultEndTitle" style="font-size:16px; font-weight:900; color:#fff;"></div>
+      </div>
+    </div>
+
+    <div class="verdict-box" id="verdictBox">
+      <div style="font-size:12px; font-weight:800;" id="verdictSub"></div>
+      <div class="verdict-grade" id="verdictGrade"></div>
+      <div class="verdict-profit" id="verdictProfit"></div>
+      <div style="font-size:12px; color:var(--muted);" id="verdictTitle"></div>
+    </div>
+
+    <div class="log-box" id="verdictDesc" style="margin-bottom:10px;"></div>
+
+    <div id="shareArea" class="hidden" style="margin-bottom:10px;">
+      <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">👇 長押ししてコピー（X投稿用）</div>
+      <textarea id="shareText" readonly rows="4" style="width:100%; background:#070b12; border:1px solid var(--border); border-radius:8px; padding:9px; color:var(--text); font-size:12px; line-height:1.45; resize:none;"></textarea>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-amber" id="btnShowShare">𝕏 戦績テキストを出す</button>
+      <button class="btn btn-ghost" id="btnOpenDexFromRes">📖 エンディング図鑑（<span id="dexCountRes">0</span>/60）</button>
+      <button class="btn btn-ghost" id="btnRetry">🔁 もう1回挑戦する</button>
+      <button class="btn btn-ghost" id="btnHome">🏠 トップへ</button>
+    </div>
+  </div>
+
+  <!-- HISTORY & ENDING DEX VIEW -->
+  <div id="viewHistory" class="hidden panel">
+    <div class="step-top">
+      <span class="phase-tag" id="dexTitle">📖 結末図鑑 ＆ 戦績</span>
+      <button class="icon-btn" id="btnCloseHistory">閉じる</button>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn btn-emerald" id="tabDex" style="padding:8px; font-size:12px;">📖 結末図鑑 (60種)</button>
+      <button class="btn btn-ghost" id="tabHist" style="padding:8px; font-size:12px;">📊 プレイ履歴</button>
+    </div>
+    <div id="dexPanel">
+      <div id="dexStats" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
+      <div id="dexList" style="display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;"></div>
+    </div>
+    <div id="histPanel" class="hidden">
+      <div id="historyStats" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;"></div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const LS = {
+    history: "keikoji_surv_history_v1",
+    endings: "keikoji_surv_endings_v1",
+    sound: "keikoji_surv_sound_v1"
+  };
+
+  const BASE_PHASES = [
+    {
+      tag: "PHASE 1 · 朝の店舗選定",
+      title: "10:00 駅集合。今日どの店舗へ突撃する？",
+      staffAsk: "（開店前の店舗選定）都心は回転が速いが警戒も厳しい。郊外はCBが厚いが移動時間で19時の買取屋締め切りが迫る。",
+      context: "最初にどこへ向かうかで、このあと対面する店員の厳しさと確保できる利益上限が決まる。",
+      choices: [
+        {
+          id: "suburb",
+          title: "郊外のロードサイド量販店（電車＋徒歩で片道70分）",
+          hint: "CBは厚いが移動時間が重い",
+          profit: 48000, mins: 120, risk: 10,
+          playerSay: "「少し遠いけど、あっちのショッピングモール出張ブースに行ってみよう！」",
+          staffReply: "「いらっしゃいませ！よくご存知ですね、週末ブースは今日だけ特別増額してますよ！」",
+          log: "移動に時間はかかったが、競合ゼロの穴場店舗で特別増額クーポンをゲット！"
+        },
+        {
+          id: "urban",
+          title: "新宿・池袋の大型量販ハシゴ（1店舗で決まらなければ次へ）",
+          hint: "移動ロスを減らし、在庫豊富な都心で勝負する",
+          profit: 36000, mins: 75, risk: 35,
+          playerSay: "「駅前でサクッと回りたいし、都心の大型量販店に突撃だ。」",
+          staffReply: "「いらっしゃいませ…（メガネの奥から値踏みする視線）ただいま18組待ちですが、ご用件は？」",
+          log: "混雑のなかカウンターに到達。だが都心の野良客チェックは厳しく警戒度が大きく上昇。"
+        },
+        {
+          id: "station",
+          title: "SNSで見た「CB増額中！」の駅前併売店",
+          hint: "SNSで話題の好条件ショップを狙う",
+          profit: 12000, mins: 90, risk: 18,
+          playerSay: "「SNSで『地域最強CB！』って書いてあった駅前の併売店に入ってみよう。」",
+          staffReply: "「いらっしゃいませ。そちらのCBは『頭金2.2万＋指定コン15個』が条件になります。」",
+          log: "いざ蓋を開けたら「頭金2.2万円＋有料コンテンツ15個必須」で実質利益が激減！"
+        },
+        {
+          id: "carrier_shop",
+          title: "キャリア直営ショップに飛び込み",
+          hint: "審査は通りやすいが利益は渋め",
+          profit: 18000, mins: 55, risk: 4,
+          playerSay: "「分かりやすいところがいいので、駅前の直営ショップに入ろう。」",
+          staffReply: "「ようこそ！直営店ですので安心ですよ、ただ独自キャッシュバックは無いんです…」",
+          log: "丁寧な対応で即開通。ただ店舗独自CBがないため伸び悩む。"
+        }
+      ]
+    },
+    {
+      tag: "PHASE 2 · 弾の投入",
+      title: "カウンターに着席。どの「弾（回線）」を差し出す？",
+      staffAsk: "「本日MNPのお乗り換えですね。今お使いの回線はどれくらいの期間ご利用ですか？」",
+      context: "利益を伸ばすには回線数が必要。だが維持期間が短い弾や多すぎる同時転入はキャリアの審査AIに引っかかる。",
+      choices: [
+        {
+          id: "solid_3",
+          title: "維持7ヶ月のサブ回線×2＋新規名義1（計3回線）",
+          hint: "堅実なバランス編成。利益も審査通過率も安定",
+          profit: 55000, mins: 45, risk: 14,
+          playerSay: "「半年以上使ってるサブ回線2つと、自分のメイン見直しで計3回線お願いできますか？」",
+          staffReply: "「ありがとうございます！維持期間も十分ですね、それなら3回線とも割引がしっかり使えそうです！」",
+          log: "維持実績のある回線を中心に3本確保。受付もスムーズに進みそうな手応え。"
+        },
+        {
+          id: "short_4",
+          title: "1ヶ月前開通の短期弾×4回線をごり押し投入",
+          hint: "当たれば爆益が見込める攻めの4回線",
+          profit: 95000, mins: 60, risk: 55,
+          playerSay: "「先月契約したばかりの回線なんですけど、4回線まとめて今日乗り換えたいです！」",
+          staffReply: "「えっ、4回線とも先月ですか…？ちょっと審査システムに確認してみますね（メモに要注意チェック）」",
+          log: "4回線分の予約番号を発行！ただし直近の短期解約履歴で一気にマーク寸前の状態に…"
+        },
+        {
+          id: "hikari_1",
+          title: "安全第一でメイン1回線＋光回線セット準備",
+          hint: "警戒度はほぼ上がらないが、15万円ラインには届きにくいかも",
+          profit: 38000, mins: 30, risk: 5,
+          playerSay: "「まずは1回線だけ、家のネットも見直そうと思って相談に来ました。」",
+          staffReply: "「光とセットでしたら大歓迎です。ご案内もすぐ終わりますよ。」",
+          log: "1回線＋固定回線の堅実ルート。審査は盤石だが、この後どこかで大きく上乗せが必要だ。"
+        },
+        {
+          id: "proxy_3",
+          title: "家族の委任状を持って代理で3回線突撃",
+          hint: "代理契約で一気に回線数を稼ぐ",
+          profit: 20000, mins: 110, risk: 28,
+          playerSay: "「家族が来られなくて、委任状とコピー持ってきたんで3回線分お願いします。」",
+          staffReply: "「申し訳ございません…補助書類の確認とご家族様への電話確認が必要になりまして…」",
+          log: "本人確認書類の追加確認でカウンターが長引き、いきなり2時間近くロス！"
+        }
+      ]
+    },
+    {
+      tag: "PHASE 3 · カウンターの攻防",
+      title: "審査端末の前で店員が『ご利用用途は？』と聞いてきた。",
+      staffAsk: "「タブレット入力の前に念のため確認です！今回の端末はご自身で普段使いされますか？」",
+      context: "ここで変な回答をすると裏で『転売疑いフラグ』を立てられ、警戒度が一気に跳ね上がる。",
+      choices: [
+        {
+          title: "「仕事用と家族のサブ機で、古い端末が重くなって…」",
+          hint: "王道の一般客トーク。ただし質問返しに注意",
+          profit: 15000, mins: 35, risk: 6,
+          playerSay: "「仕事用の連絡と、古い端末のバッテリーが限界で家族と入れ替えるんです。」",
+          staffReply: "「なるほど、それはお困りでしたね！実は対象者向けの追加割引も適用できますよ！」",
+          log: "自然な受け答えで店員も納得。「それならこのプランがお得ですよ」と裏メニューを案内された。"
+        },
+        {
+          title: "「光回線と電気も今日まとめて乗り換えられます？」",
+          hint: "店舗のノルマに刺さる神提案。だが手続き時間が伸びる",
+          profit: 42000, mins: 95, risk: -8,
+          playerSay: "「実は家の光回線と電気代も高くて…今日ここでまとめて見直せますか？」",
+          staffReply: "「えっ本当ですか！？それなら店長決済で特大のセット還元お付けします！！」",
+          log: "店員の目が輝いた！警戒度が下がり、さらにセット還元が大幅上乗せ！時間はかかったがデカい。"
+        },
+        {
+          title: "「一括1円とCB満額つくプランだけで最短で」",
+          hint: "余計な説明を省いて最短時間で契約を進める",
+          profit: 22000, mins: 20, risk: 55,
+          playerSay: "「細かい説明は大丈夫です。一括1円とCB満額つく最短コースでお願いします。」",
+          staffReply: "「お、お詳しいですね…承知しました（タブレットに『野良・特典目的』を入力）」",
+          log: "20分で爆速処理！だが店員の端末にしっかりマーク予備軍として記録された…"
+        },
+        {
+          title: "無言でスマホの買取相場サイトを開いたまま置く",
+          hint: "店員に相場感を知っていることを見せつけてみる",
+          profit: -15000, mins: 45, risk: 100, instantMark: true,
+          playerSay: "「（無言でスマホの買取相場表をカウンターに置く）」",
+          staffReply: "「…少々お待ちくださいね。（タブレットに【要マーク・転売疑い】を入力）…申し訳ございません、対象機種の在庫が先ほど全て無くなりまして。」",
+          log: "店員のタブレット操作と同時に『マーク』を打たれた！以降どの店でも在庫なし扱いになる一発退場ルート…"
+        }
+      ]
+    },
+    {
+      tag: "PHASE 4 · 維持費・オプション処理",
+      title: "契約直前。『指定オプション8個＋高額プラン初月必須』と言われた。",
+      staffAsk: "「こちらが店舗特典の適用条件になるんですが、有料オプションの加入はいかがなさいますか？」",
+      context: "断ればCB減額。飲めば維持費と解約手間のリスク。どうさばく？",
+      choices: [
+        {
+          title: "無料期間がある6個だけ承諾し、即スマホに解約予定を登録",
+          hint: "利益と維持費のバランスが最も良い大人の立ち回り",
+          profit: 24000, mins: 30, risk: 5,
+          playerSay: "「初月無料のものだけご協力します！不要なら月末前に自分で外すので大丈夫です。」",
+          staffReply: "「助かります。解約方法のQRコードもメモでお渡ししておきますね。」",
+          log: "店舗実績にも協力しつつ、無駄な月額はゼロで回避！"
+        },
+        {
+          title: "「オプション全部外してください」と強硬に拒否",
+          hint: "不要な月額コストを完全にゼロにする",
+          profit: -18000, mins: 40, risk: 40,
+          playerSay: "「有料オプションは1個も入りたくないです。全部外してください。」",
+          staffReply: "「かしこまりました…（この客、絶対即解約勢だな…）店舗特典が2万円減額になります。」",
+          log: "店舗特典が減額されたうえ、店員の警戒度も跳ね上がった。"
+        },
+        {
+          title: "よく聞かずに全部「はい」でサインして時短",
+          hint: "手続きを最速で終わらせて次の店へ向かう",
+          profit: -26000, mins: 15, risk: 8,
+          playerSay: "「よくわからないけど、お兄さんのおすすめ通り全部入っておきます！」",
+          staffReply: "「ありがとうございます！（あれ、初月無料じゃない有料パックも入ってるけどいいのかな…）」",
+          log: "すぐ終わったが、初月無料対象外の有料コンテンツが大量に含まれており利益が吹き飛んだ！"
+        },
+        {
+          title: "「有料分だけ2ヶ月分引いてCB増額できませんか？」と交渉",
+          hint: "プロらしい交渉でCBの最大化を狙う",
+          profit: 30000, mins: 45, risk: 40,
+          playerSay: "「有料オプションの維持費分も計算してるんで、その分CB上乗せしてもらえませんか？」",
+          staffReply: "「計算お早いですね…！店長に掛け合ってみます（この野良客、完全に業者だ…）」",
+          log: "店長決済で特別調整が通った！ただし『要注意の野良プロ』としてマーク寸前に。"
+        }
+      ]
+    },
+    {
+      tag: "PHASE 5 · 19:00 出口の決断",
+      title: "無事開通！時刻は夕方。どうやって現金化する？",
+      staffAsk: "「お手続き完了です！お渡し前に、ここで箱を開けて初期設定もお手伝いしましょうか？」",
+      context: "買取屋の閉店19:00に間に合わなければ在庫リスクを抱える。開封や店舗選びで査定額が大きく変わる。",
+      choices: [
+        {
+          title: "「家でゆっくりやります！」と未開封で受け取り秋葉原へ",
+          hint: "時間は使うが最高値で売り抜ける王道ムーブ",
+          profit: 26000, mins: 65, risk: 6,
+          playerSay: "「あ、データ移行は家でゆっくりやるのでこのまま未開封で大丈夫です！」",
+          staffReply: "「承知しました。本日はありがとうございました、またのご来店をお待ちしております。」",
+          log: "査定比較で1台あたり+4,000円上乗せに成功！閉店前に満額現金化完了。"
+        },
+        {
+          title: "移動が面倒なので一番近い買取屋に即持ち込み",
+          hint: "時短優先。相場より少し安いが確実に現金化",
+          profit: 10000, mins: 30, risk: 4,
+          playerSay: "「すぐ帰りたいので自分でやりますね！（そのまま最寄りの買取屋へダッシュ）」",
+          staffReply: "「お気をつけてお帰りください！（あ、なんかすごく急いでる…？）」",
+          log: "30分でサクッと現金化。相場より少し安いが時間切れは回避！"
+        },
+        {
+          title: "フリマアプリに出品して高値待ち（今日は売らない）",
+          hint: "焦って売らずにフリマで高値出品を狙う",
+          profit: -12000, mins: 20, risk: 5,
+          playerSay: "「大丈夫です！（今日は売らずに週末フリマに出そう…）」",
+          staffReply: "「何かあればいつでもお立ち寄りくださいね〜！」",
+          log: "手数料と発送費、さらに翌週の相場下落で想定より大幅マイナスに…"
+        },
+        {
+          title: "「お願いします！」と店頭でシュリンクを破って初期設定",
+          hint: "開封済み減額で数万円が消える",
+          profit: -28000, mins: 35, risk: -5,
+          playerSay: "「はい！ここで箱開けて初期設定まで全部お願いしたいです！」",
+          staffReply: "「もちろんです。これで転売ではなくご自身用だと確認できて安心しました。」",
+          log: "警戒度は下がったが『開封済み扱い』になり買取査定がガクッと暴落！"
+        }
+      ]
+    }
+  ];
+
+  const RANDOM_EVENTS = [
+    {
+      tag: "⚡ 突発イベント · 相場急変",
+      title: "買取屋から『本日17時より対象機種の買取価格 -8,000円/台』の速報！",
+      staffAsk: "「あ、お客様？なんだかスマホをずっと睨んで顔色が真っ青ですが大丈夫ですか…？」",
+      context: "予定していた利益が吹き飛ぶ緊急事態。残り時間と相談してどう動く？",
+      choices: [
+        {
+          title: "即座に別エリアの価格据え置き店へ電車移動で切り替える",
+          hint: "時間は60分削られるが、暴落ダメージを防げる",
+          profit: 6000, mins: 60, risk: 8,
+          playerSay: "「ちょっと急用が入って！手続き終わったら別エリアへ移動します！」",
+          staffReply: "「そうなんですね、急ぎめで入力進めますね！」",
+          log: "ギリギリ価格据え置きの穴場買取屋へ滑り込み！被害を最小限に抑えた。"
+        },
+        {
+          title: "諦めてそのまま値下げ後の価格で売り切る",
+          hint: "時間は使わないが利益が大きく削られる",
+          profit: -22000, mins: 15, risk: 0,
+          playerSay: "「（…くそっ、仕方ない、値下げ後で妥協するしかないか）大丈夫です！」",
+          staffReply: "「よかったです〜！それでは続きを進めますね。」",
+          log: "痛い出費だが、在庫を抱えるよりマシと判断して即現金化。"
+        },
+        {
+          title: "今日は売らずに週末の相場回復を待つ",
+          hint: "吉と出るか凶と出るかのギャンブル",
+          profit: -10000, mins: 10, risk: 12,
+          playerSay: "「ちょっと考え事してただけです！（今日は寝かせよう…）」",
+          staffReply: "「お疲れですか？ゆっくり進めますね。」",
+          log: "翌週まで持ち越しに。資金回転が止まってしまった。"
+        }
+      ]
+    },
+    {
+      tag: "⚡ 突発イベント · システム障害",
+      title: "MNPワンストップ受付がエラー！予約番号の手動発行で40分待ち発生。",
+      staffAsk: "「申し訳ございません…今MNPの通信が混雑してエラーになっておりまして、どうされますか？」",
+      context: "このまま待つと買取屋の閉店19:00に間に合わないかもしれない。",
+      choices: [
+        {
+          title: "別キャリアのサブ弾に切り替えてそのまま強行",
+          hint: "待ち時間を回避してスピード優先で突破する",
+          profit: 12000, mins: 20, risk: 55,
+          playerSay: "「じゃあ待てないので、別のサブ回線の番号でこのまま進めてください！」",
+          staffReply: "「えっ、別の回線ですか！？承知しましたが、同日の連続変更は審査に引っかかりますよ…」",
+          log: "強引に別回線を差し替えて突破！システム上の警戒度が一気に跳ね上がった。"
+        },
+        {
+          title: "大人しく40分待って正規ルートで通す",
+          hint: "安全だが残り時間が厳しくなる",
+          profit: 0, mins: 45, risk: -4,
+          playerSay: "「仕方ないですね、復旧するまでここで待ってます。」",
+          staffReply: "「お待たせしてすみません！落ち着いて丁寧にお手続きしますね。」",
+          log: "45分ロスしたがトラブルなく通過。時計を見ながら急いで次へ！"
+        },
+        {
+          title: "店員に『急いでるので手続き飛ばせますか？』と無理を言う",
+          hint: "不審者扱いされて警戒度が急上昇",
+          profit: -5000, mins: 35, risk: 38,
+          playerSay: "「19時までに用事があるんで、確認とか適当に飛ばしてもらえませんか？」",
+          staffReply: "「申し訳ございません、規約上絶対に省略できません…（なぜそんなに19時にこだわるの…？）」",
+          log: "「規定ですので…」と冷たい視線。余計に時間がかかったうえ警戒された。"
+        }
+      ]
+    },
+    {
+      tag: "⚡ 突発イベント · 店舗監査",
+      title: "カウンターの隣に本社エリアマネージャーが視察に来た！",
+      staffAsk: "「（小声）あ、いま後ろに本社のエリアマネージャーが来ています…！」",
+      context: "店員の動きが急に固くなった。ヘタな動きをすると即「総合判断」行きだ。",
+      choices: [
+        {
+          title: "「料金プランの仕組みを詳しく聞きたくて」と超丁寧客を演じる",
+          hint: "時間はかかるが警戒度を一気に下げられる",
+          profit: 5000, mins: 50, risk: -18,
+          playerSay: "「すみません、家族割の仕組みが難しくて…ゆっくり教えてもらえますか？」",
+          staffReply: "「はい！丁寧にご案内いたします！（ナイスフォローです…！マネージャーも安心してます）」",
+          log: "模範的な一般客ムーブで警戒度を大幅にリセット！マネージャーも満足げに去った。"
+        },
+        {
+          title: "小声で「さっきのCBの話、忘れないでね」と念押しする",
+          hint: "約束した特典だけは確実に押さえておく",
+          profit: 8000, mins: 25, risk: 100, instantMark: true,
+          playerSay: "「（小声で）さっきの裏キャッシュバックの件、ちゃんと適用されますよね？」",
+          staffReply: "「…お客様、当店はそういったご要望にはお応えできません。（社員証の番号を控えつつ【マーク対象】を打刻）」",
+          log: "マネージャーの目の前で地雷を踏み抜き、店舗＆本社共有の『マーク』を打たれて即終了！"
+        },
+        {
+          title: "一旦トイレに立って15分やり過ごす",
+          hint: "無難だが時間だけ少し減る",
+          profit: 0, mins: 20, risk: 0,
+          playerSay: "「あ、すみません、ちょっとお手洗いに行ってきてもいいですか？」",
+          staffReply: "「どうぞどうぞ！お戻りをお待ちしておりますね。」",
+          log: "嵐が過ぎるのを待ってから再開。無傷で切り抜けた。"
+        }
+      ]
+    }
+  ];
+
+  const INTERROGATION_EVENT = {
+    tag: "⚠️ 緊急尋問 · マーク寸前！",
+    title: "店員がタブレットの手を止め、眼鏡の奥からジッとこちらを見てきた。",
+    staffAsk: "「…お客様、失礼ですが直近で他店でも複数回線ご契約されてませんか？実は本部の転売対策で、ご用途を詳しく確認させていただいておりまして…」",
+    context: "マークを打たれるかどうかの瀬戸際。返答次第で切り抜けられるが、少しでもボロを出せばその場で終了だ。",
+    choices: [
+      {
+        title: "「はい、親と弟のスマホが古くて自分が代表で探してて。何か問題ありましたか？」",
+        hint: "堂々と目を見て家族用の事情を説明する",
+        profit: 0, mins: 20, risk: -30,
+        playerSay: "「あ、先月のは親の分ですね。今日は自分のと弟の分をまとめて見直そうと思って。何か確認事項ありますか？」",
+        staffReply: "「なるほど、ご家族様分でしたか！失礼いたしました、それでしたら問題ございません。（ふぅ…一般のお客様か）」",
+        log: "堂々とした切り返しで店員の疑念を晴らした！警戒度が大幅に下がり、契約続行！"
+      },
+      {
+        title: "「いや、それは仕事で急遽テスト端末が必要になって…」",
+        hint: "無難そうな仕事の理由を挙げてその場をやり過ごす",
+        profit: 0, mins: 25, risk: 100, instantMark: true,
+        playerSay: "「えっ、あ、いや…それは仕事でアプリ検証用のが急に必要になって…」",
+        staffReply: "「…個人契約で複数台の検証用、ですか。承知いたしました。（タブレットに【要マーク・転売疑い】を入力）申し訳ございません、対象機種の在庫が切れまして。」",
+        log: "苦しい言い訳を見抜かれ、その場で『マーク』を打たれて強制終了となった…！"
+      },
+      {
+        title: "「個人情報ですよね？早く手続き進めてもらえます？」",
+        hint: "強気に出て店員の追及を突っぱねる",
+        profit: 0, mins: 15, risk: 100, instantMark: true,
+        playerSay: "「そこまで答える必要あります？こっちは正規に申し込んでるんだから早くしてください。」",
+        staffReply: "「…大変失礼いたしました。（顧客メモに【要注意・マーク対象】を打刻）本日の審査は総合的な判断によりお見送りとなりました。」",
+        log: "逆ギレ気味の対応が決定打となり、店員にマークを打たれて即退場！"
+      },
+      {
+        title: "「すみません、実は料金に詳しくなくてお任せしたくて…」",
+        hint: "低姿勢で相手を立てて警戒心を解く",
+        profit: -5000, mins: 30, risk: -20,
+        playerSay: "「すみません、自分もよくわかってなくて、お店で相談しながら決めたくて…」",
+        staffReply: "「あ、そういうことでしたら安心しました！ではプランを丁寧にご説明しますね。」",
+        log: "少し時間はかかったが、低姿勢な会話で店員の警戒を解くことに成功した！"
+      }
+    ]
+  };
+
+  const ENDINGS_60 = [
+    { id: "01", grade: "SS", title: "伝説のノーマークVIP完走", img: "hero_vip.png", desc: "店員に一切マークされず、満面の笑みと紙袋いっぱいの端末で見送られた！買取屋でも最高額で即現金化し、まさに伝説の一日。" },
+    { id: "02", grade: "SS", title: "郊外ロードサイドの覇者", img: "hero_vip.png", desc: "あえて遠い郊外ブースを選んだのが大正解。競合ゼロで特別増額を総取りし、余裕で目標15万円を突破！" },
+    { id: "03", grade: "S", title: "買取屋ダッシュ神速ルート", img: "hero_smile.png", desc: "17時台に秋葉原へ滑り込み、値崩れ前の最高査定で即日現金化。店員からも「また来てください」と好印象でフィニッシュ。" },
+    { id: "04", grade: "S", title: "尋問突破のポーカーフェイス", img: "hero_smile.png", desc: "店員の鋭いカマかけ尋問を完璧な一般客トークで切り抜け、逆に信用を勝ち取って15万円超えを達成！" },
+    { id: "05", grade: "S", title: "特別CB交渉の鬼", img: "hero_vip.png", desc: "有料オプション分の維持費を逆手に取って店長決済の上乗せCBを引き出した！ギリギリの駆け引きを制した勝利。" },
+    { id: "06", grade: "S", title: "閉店5分前の滑り込み神話", img: "hero_smile.png", desc: "18:55、買取屋のシャッターが半分閉まりかけた瞬間に端末を叩き込んで現金化完了！心臓に悪い大逆転クリア。" },
+    { id: "07", grade: "S", title: "直営店からの奇跡的逆転", img: "hero_vip.png", desc: "利益の薄い直営店スタートから、完璧な立ち回りと交渉で15万円を突破。もはや芸術の域。" },
+    { id: "08", grade: "S", title: "光セットで堅実15万突破", img: "hero_smile.png", desc: "固定回線セットを軸に一切の怪しさを消しつつ目標クリア。キャリアからも優良顧客認定される理想形。" },
+    { id: "09", grade: "S", title: "警戒度90%台の綱渡り神クリア", img: "hero_smile.png", desc: "あと数%でマーク打たれ確定という極限のプレッシャーを跳ね除け、15万円を奪取して生還！" },
+    { id: "10", grade: "S", title: "練習モード完全制覇", img: "hero_smile.png", desc: "時間無制限の練習モードで見事15万円を達成！次はいよいよ8秒制限の激ムズ本番へ。" },
+    { id: "11", grade: "A", title: "堅実な週末ケーコジ", img: "hero_smile.png", desc: "目標15万にはあと一歩届かなかったが、警戒も薄く10万円以上のプラス。次の週末に繋がるクリーンな立ち回り。" },
+    { id: "12", grade: "A", title: "あと一歩の都心遠征", img: "hero.png", desc: "新宿・池袋を駆け回って10万円超えを確保。あと1手どこかで攻めていれば15万円に届いた惜しい一日。" },
+    { id: "13", grade: "A", title: "尋問切り抜けの惜敗", img: "hero.png", desc: "店員の厳しい尋問はなんとか切り抜けたものの、その後の慎重な立ち回りで利益が少し伸び悩んだ。" },
+    { id: "14", grade: "B", title: "オプション漬けの社畜契約", img: "hero.png", desc: "有料コンテンツの解約メモを10枚握りしめて帰宅。利益は出たが、来月の解約忘れが怖い。" },
+    { id: "15", grade: "B", title: "まあまあの小遣い稼ぎ", img: "hero_smile.png", desc: "目標の15万円には遠いものの、5万円以上のプラスで無事帰宅。週末の美味しいご飯代には十分。" },
+    { id: "16", grade: "B", title: "駅ナカ直営店の平和な一日", img: "hero_smile.png", desc: "店員と世間話をしながら平和に機種変更…のはずが利益は控えめ。まあこういう日もある。" },
+    { id: "17", grade: "B", title: "控えめ・安全運転の帰路", img: "hero.png", desc: "マークされるのを恐れすぎて守りに徹した結果、大きな利益は出せずじまい。次はもう少し攻めよう。" },
+    { id: "18", grade: "C", title: "とんとん・交通費赤字エンド", img: "hero.png", desc: "一日中歩き回って電車賃とカフェ代を引いたらほぼプラマイゼロ。いい運動にはなった。" },
+    { id: "19", grade: "C", title: "フリマ塩漬け・相場暴落エンド", img: "hero_timeup.png", desc: "高く売ろうとフリマに出したら翌日に買取相場が急落。手数料と送料を引かれて涙目の赤字着地。" },
+    { id: "20", grade: "C", title: "頭金2.2万の罠に沈む", img: "hero.png", desc: "SNSの甘い文句に釣られて入ったら高額頭金と必須オプションで大幅赤字。勉強代が高くついた。" },
+    { id: "21", grade: "MARKED", title: "買取サイト画面バレ即死", img: "hero_marked.png", desc: "カウンターに置いたスマホの「iPhone買取価格比較」画面を店員にバッチリ見られた！無言で赤いマークを打刻され即終了。" },
+    { id: "22", grade: "MARKED", title: "上司視察中の裏CB念押しバレ", img: "hero_marked.png", desc: "本部のエリアマネージャーが真後ろに立っているのに「さっきのCB」と口走ってしまった。店員の顔が凍りつき即マーク終了。" },
+    { id: "23", grade: "MARKED", title: "尋問で「仕事の検証用」ボロ出し", img: "hero_marked.png", desc: "「急遽テスト端末が…」という苦しい言い訳を秒で見抜かれた。「個人で複数台の検証は不自然ですね」と冷たくお断り。" },
+    { id: "24", grade: "MARKED", title: "尋問で逆ギレして即ブラック入り", img: "hero_marked.png", desc: "「個人情報ですよね？早くして！」と強気に出たら逆効果。店員の端末に【要注意・クレーム気質】と打たれ強制退場。" },
+    { id: "25", grade: "MARKED", title: "都心×短期弾4本の即死コンボ", img: "hero_marked.png", desc: "警戒の厳しい都心大型店で短期弾4本を同時に出した結果、本部審査システムが真っ赤に反応。一瞬で出禁に。" },
+    { id: "26", grade: "MARKED", title: "郊外でもバレた短期弾4本", img: "hero_marked.png", desc: "穴場の郊外ブースなら通ると思いきや、先月開通の短期履歴はシステムが自動で弾く！「総合判断」で強制終了。" },
+    { id: "27", grade: "MARKED", title: "併売店の裏メモに赤文字登録", img: "hero_marked.png", desc: "SNSで話題の併売店で粘りすぎた結果、店員の裏メモにデカデカと要注意マークが書かれてしまった。" },
+    { id: "28", grade: "MARKED", title: "直営店で珍しく警戒MAX", img: "hero_marked.png", desc: "一番優しいはずの直営ショップでさえ、不自然な言動の積み重ねでついに警戒度100%に到達。お見送り。" },
+    { id: "29", grade: "MARKED", title: "委任状と短期弾の合わせ技アウト", img: "hero_marked.png", desc: "代理契約の書類確認中に過去の短期履歴まで照会され、親族もろとも要注意マーク。今日は大人しく帰るしかない。" },
+    { id: "30", grade: "MARKED", title: "サブ弾連続差し替えで凍結", img: "hero_marked.png", desc: "「じゃあ別の回線で！」と強引に同日連続差し替えを行った瞬間、審査画面がロック。野良客の暴走は許されなかった。" },
+    { id: "31", grade: "MARKED", title: "「最短・一括1円だけ」で転売認定", img: "hero_marked.png", desc: "説明を全部飛ばして「一括1円とCB満額だけで」と言い切った瞬間、店員がタブレットにマーク入力。余計な一言だった。" },
+    { id: "32", grade: "MARKED", title: "強硬オプション拒否で店長NG", img: "hero_marked.png", desc: "「1個も入りません」と頑なに拒否し続けた結果、店舗側の利益ゼロと判断され「対象端末が品切れです」と丁寧な出禁。" },
+    { id: "33", grade: "MARKED", title: "8秒沈黙の挙動不審マーク", img: "hero_marked.png", desc: "カウンターで8秒以上無言でスマホを睨みながら固まってしまい、店員に「怪しすぎる…」と警戒されて審査お見送り。" },
+    { id: "34", grade: "MARKED", title: "郊外で一括1円連呼しブース出禁", img: "hero_marked.png", desc: "せっかく遠い郊外まで来たのに、開口一番の特典要求で出張スタッフに完全マークされてしまった。" },
+    { id: "35", grade: "MARKED", title: "都心でオプション全拒否の即退場", img: "hero_marked.png", desc: "18組待ちの都心店舗でオプション全拒否を貫いた結果、10秒で「本日の在庫は終了しました」と追い返された。" },
+    { id: "36", grade: "MARKED", title: "尋問生還したのに直後に再マーク", img: "hero_marked.png", desc: "せっかく尋問をうまく切り抜けたのに、その直後の行動でボロを出して結局マーク打たれ。詰めの甘さが命取りに。" },
+    { id: "37", grade: "MARKED", title: "「実は詳しいですよね？」見抜きバレ", img: "hero_marked.png", desc: "特別CB交渉の計算が速すぎて「お客様、同業者の方ですか？」と完全にプロ認定され、契約見送り。" },
+    { id: "38", grade: "MARKED", title: "光セット装って端末即バレ", img: "hero_marked.png", desc: "家のネット見直しを装ったのに、肝心の端末の話ばかり熱心すぎて店員の目が冷たくなった。" },
+    { id: "39", grade: "MARKED", title: "代理契約の電話確認で矛盾露呈", img: "hero_marked.png", desc: "家族への確認電話で話が食い違い、店員が「不正契約の恐れあり」として即座に手続きを打ち切った。" },
+    { id: "40", grade: "MARKED", title: "都心×サブ弾差し替えで黒リスト", img: "hero_marked.png", desc: "都心量販店で連続差し替えをやった結果、近隣系列店にも要注意客として共有されてしまった。" },
+    { id: "41", grade: "MARKED", title: "最終盤での油断マーク打たれ", img: "hero_marked.png", desc: "あと少しで開通完了という最後の最後で警戒度が100%に到達。目の前の端末が遠ざかっていく…" },
+    { id: "42", grade: "MARKED", title: "メガネの奥がキラリと光った瞬間", img: "hero_marked.png", desc: "店員がメガネをクイッと上げ、タブレットの赤い警告アイコンをタップした。その瞬間、今日の勝負は終わった。" },
+    { id: "43", grade: "MARKED", title: "併売店の独自ブラックに即登録", img: "hero_marked.png", desc: "併売店独自の厳しい基準に引っかかり、「申し訳ございませんが当店ではお受けできません」と丁重にお断り。" },
+    { id: "44", grade: "MARKED", title: "店員に「転売ヤーさんですか？」と直球", img: "hero_marked.png", desc: "あまりにも手際が良すぎて店員から直球の質問が飛んできた。苦笑いで誤魔化すもそのまま終了。" },
+    { id: "45", grade: "MARKED", title: "野良突撃の洗礼・門前払い", img: "hero_marked.png", desc: "飛び込みの野良客に対する警戒の壁は想像以上に厚かった。出直して出直しだ！" },
+    { id: "46", grade: "TIMEUP", title: "19:00 シャッター目の前エンド", img: "hero_timeup.png", desc: "ようやく端末を手に入れたのに、秋葉原の買取屋に着いたのは19:02。無情にも閉まったシャッターの前で立ち尽くす。" },
+    { id: "47", grade: "TIMEUP", title: "委任状＆確認電話で半日溶かし", img: "hero_timeup.png", desc: "家族への確認電話が繋がらずカウンターで2時間以上足止め。気づけば夕方になり、買取屋の営業時間に間に合わず終了。" },
+    { id: "48", grade: "TIMEUP", title: "郊外移動の電車遅延で全滅", img: "hero_timeup.png", desc: "遠いロードサイド店舗からの帰りに移動時間を読み違え、未開封の箱を2つ抱えたまま夜の街でタイムアップ。" },
+    { id: "49", grade: "TIMEUP", title: "18組待ちの椅子でタイムオーバー", img: "hero_timeup.png", desc: "都心大型量販店の長蛇の列に並び続けた結果、呼ばれた頃には日が暮れていた。時間を買いにきたような一日に。" },
+    { id: "50", grade: "TIMEUP", title: "併売店の説明長すぎ地獄", img: "hero_timeup.png", desc: "コンテンツ15個の規約説明を律儀に聞いていたら1時間半が経過し、そのまま19時の閉店を迎えてしまった。" },
+    { id: "51", grade: "TIMEUP", title: "直営店の丁寧すぎる接客で閉店", img: "hero_timeup.png", desc: "直営店の丁寧なマニュアル説明が長すぎて、手続きが終わった頃には外が真っ暗になっていた。" },
+    { id: "52", grade: "TIMEUP", title: "8秒タイムアウト連発で夕方突入", img: "hero_timeup.png", desc: "迷いに迷ってタイムアウトを繰り返し、無駄な時間とペナルティで気づけば19:00。" },
+    { id: "53", grade: "TIMEUP", title: "尋問で話し込みすぎてタイムアップ", img: "hero_timeup.png", desc: "店員の疑いを晴らすために丁寧な雑談を続けすぎた結果、時間は守れず買取屋が閉店。" },
+    { id: "54", grade: "TIMEUP", title: "オプション解約メモ作成で時間切れ", img: "hero_timeup.png", desc: "店員に渡された大量の解約QRコードを読み込んでいるうちに19時を回ってしまった。" },
+    { id: "55", grade: "TIMEUP", title: "「確認中」ループで閉店時間", img: "hero_marked.png", desc: "警戒度80%超えで店員の審査確認が異常に長引き、保留のままタイムアップ。遠回しな門前払いだったのかもしれない。" },
+    { id: "56", grade: "TIMEUP", title: "自宅在庫の山・相場暴落待ち", img: "hero_timeup.png", desc: "現金化できずに持ち帰った端末の山。明日の朝には買取価格が下がっている恐怖を抱えながら眠りにつく。" },
+    { id: "57", grade: "TIMEUP", title: "開通ゼロ・ただの秋葉原散歩", img: "hero_timeup.png", desc: "結局1台も満足に現金化できないまま19:00を迎えた。手元に残ったのはモバイルバッテリーの減りだけ。" },
+    { id: "58", grade: "TIMEUP", title: "18:59 買取屋の前で足が止まる", img: "hero_timeup.png", desc: "あと1分早ければ間に合ったのに…！夜の秋葉原のネオンが目に滲みる。" },
+    { id: "59", grade: "TIMEUP", title: "電車乗り過ごし・終点高尾駅エンド", img: "hero_timeup.png", desc: "郊外遠征の疲れで電車で爆睡してしまい、気づけば終点。買取屋の営業時間はとっくに終わっていた。" },
+    { id: "60", grade: "TIMEUP", title: "幻の翌日持ち越しエンド", img: "hero_timeup.png", desc: "今日はもう撤退！手元の端末を枕元に並べて、明日の朝イチ開店でリベンジを誓う。" }
+  ];
+
+  // State
+  let soundOn = localStorage.getItem(LS.sound) !== "off";
+  let isHardMode = true;
+  let timeline = [];
+  let stepIdx = 0;
+  let profit = 0;
+  let minsLeft = 540;
+  let risk = 30;
+  let timerInterval = null;
+  let secRemain = 8.0;
+  let interrogationDone = false;
+  let chosenIds = [];
+  let lastTimedOut = false;
+  let lastChoiceTitle = "";
+
+  const $ = id => document.getElementById(id);
+
+  function playTone(freq, dur = 0.08) {
+    if (!soundOn) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function updateSoundBtn() {
+    $("soundBtn").textContent = soundOn ? "🔊" : "🔇";
+  }
+  $("soundBtn").addEventListener("click", () => {
+    soundOn = !soundOn;
+    localStorage.setItem(LS.sound, soundOn ? "on" : "off");
+    updateSoundBtn();
+    if (soundOn) playTone(660, 0.06);
+  });
+
+  function showView(v) {
+    ["viewStart", "viewPlay", "viewResult", "viewHistory"].forEach(id => {
+      $(id).classList.toggle("hidden", id !== v);
+    });
+  }
+
+  function formatClock(left) {
+    const elapsed = Math.max(0, 540 - left);
+    const totalM = 10 * 60 + elapsed;
+    const h = Math.floor(totalM / 60);
+    const m = totalM % 60;
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+  }
+
+  function updateGauges() {
+    $("gProfitVal").textContent = `${profit >= 0 ? "+" : ""}¥${profit.toLocaleString()}`;
+    const pPct = Math.max(0, Math.min(100, (profit / 150000) * 100));
+    $("gProfitBar").style.width = `${pPct}%`;
+
+    $("gTimeVal").textContent = `${Math.max(0, minsLeft)}分`;
+    $("gClock").textContent = formatClock(minsLeft);
+    const tPct = Math.max(0, Math.min(100, (minsLeft / 540) * 100));
+    $("gTimeBar").style.width = `${tPct}%`;
+    $("gTimeBar").style.background = minsLeft <= 90 ? "var(--danger)" : "var(--amber)";
+
+    $("gRiskVal").textContent = `${risk}%`;
+    $("gRiskBar").style.width = `${Math.max(0, Math.min(100, risk))}%`;
+    const riskColor = risk >= 75 ? "var(--danger)" : risk >= 50 ? "var(--amber)" : "var(--cyan)";
+    $("gRiskVal").style.color = riskColor;
+    $("gRiskBar").style.background = riskColor;
+  }
+
+  let markedOut = false;
+
+  function startGame(hard) {
+    isHardMode = hard;
+    profit = 0;
+    minsLeft = 540;
+    risk = 30;
+    stepIdx = 0;
+    markedOut = false;
+    interrogationDone = false;
+    chosenIds = [];
+    lastTimedOut = false;
+    lastChoiceTitle = "";
+    $("bannerImg").src = "hero.png";
+
+    const ev = RANDOM_EVENTS[Math.floor(Math.random() * RANDOM_EVENTS.length)];
+    timeline = [
+      BASE_PHASES[0],
+      BASE_PHASES[1],
+      BASE_PHASES[2],
+      ev,
+      BASE_PHASES[3],
+      BASE_PHASES[4]
+    ];
+
+    $("bannerSub").textContent = hard ? "HARDCORE MODE · 8秒制限 / 野良警戒30%〜" : "PRACTICE MODE · 時間無制限";
+    $("bannerTitle").textContent = "遠征リアルタイム進行中";
+    playTone(523, 0.08);
+    showView("viewPlay");
+    renderPhase();
+  }
+
+  function renderPhase() {
+    const p = timeline[stepIdx];
+    const isEvent = p.tag.includes("突発イベント");
+    updateGauges();
+
+    $("stepPanel").classList.remove("hidden");
+    $("fbPanel").classList.add("hidden");
+
+    const pTag = $("phaseTag");
+    pTag.textContent = `${p.tag} (${stepIdx + 1}/${timeline.length})`;
+    pTag.className = isEvent ? "phase-tag event" : "phase-tag";
+
+    $("qTitle").textContent = p.title;
+    $("qChatWrap").innerHTML = `
+      <div class="chat-msg staff">
+        <div class="chat-sender">👨‍💼 キャリア店員</div>
+        <div>${p.staffAsk}</div>
+      </div>
+    `;
+    $("qContext").textContent = p.context;
+
+    const shuffled = shuffle(p.choices);
+    const wrap = $("choicesWrap");
+    wrap.innerHTML = "";
+    shuffled.forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.innerHTML = `
+        <div class="choice-main">${c.title}</div>
+        <div class="choice-hint">${c.hint}</div>
+      `;
+      btn.addEventListener("click", () => chooseOption(c, false));
+      wrap.appendChild(btn);
+    });
+
+    if (timerInterval) clearInterval(timerInterval);
+    if (isHardMode) {
+      secRemain = 8.0;
+      $("countdownTxt").textContent = `残り 8.0s`;
+      $("countdownTxt").classList.remove("urgent");
+      $("timerBarFill").style.width = "100%";
+      $("timerBarFill").style.background = "var(--amber)";
+
+      timerInterval = setInterval(() => {
+        secRemain = Math.max(0, secRemain - 0.1);
+        $("countdownTxt").textContent = `残り ${secRemain.toFixed(1)}s`;
+        $("timerBarFill").style.width = `${(secRemain / 8) * 100}%`;
+        if (secRemain <= 3.0) {
+          $("countdownTxt").classList.add("urgent");
+          $("timerBarFill").style.background = "var(--danger)";
+        }
+        if (secRemain <= 0) {
+          clearInterval(timerInterval);
+          const worst = shuffled.slice().sort((a, b) => a.profit - b.profit)[0];
+          chooseOption(worst, true);
+        }
+      }, 100);
+    } else {
+      $("countdownTxt").textContent = "練習（無制限）";
+      $("countdownTxt").classList.remove("urgent");
+      $("timerBarFill").style.width = "100%";
+    }
+  }
+
+  function chooseOption(c, timedOut) {
+    if (timerInterval) clearInterval(timerInterval);
+    profit += c.profit;
+    minsLeft -= c.mins;
+    risk = Math.max(0, risk + c.risk);
+    if (c.id) chosenIds.push(c.id);
+    lastTimedOut = !!timedOut;
+    lastChoiceTitle = c.title || "";
+
+    // Trigger interrogation before instant death if risk hits 75+ for the first time (unless c.instantMark)
+    if (!c.instantMark && !interrogationDone && risk >= 75) {
+      risk = Math.min(90, risk);
+      interrogationDone = true;
+      timeline.splice(stepIdx + 1, 0, INTERROGATION_EVENT);
+    }
+
+    if (c.instantMark || risk >= 100) {
+      risk = 100;
+      markedOut = true;
+    }
+
+    updateGauges();
+    playTone(c.profit >= 0 && !markedOut && c.risk < 25 ? 784 : 240, 0.1);
+
+    $("stepPanel").classList.add("hidden");
+    $("fbPanel").classList.remove("hidden");
+
+    const busted = markedOut || risk >= 100;
+    const outOfTime = minsLeft <= 0;
+
+    $("fbTag").textContent = busted ? "🚫 マーク打たれ確定！" : (timedOut ? "⏰ 時間切れ！焦って判断ミス" : "📋 実行結果");
+    $("fbTag").className = timedOut || busted || outOfTime ? "phase-tag event" : "phase-tag";
+    $("fbTimeNote").textContent = `現在 ${formatClock(minsLeft)}`;
+
+    $("deltaChips").innerHTML = `
+      <span class="d-chip" style="color:${c.profit >= 0 ? 'var(--emerald)' : 'var(--danger)'};">利益 ${c.profit >= 0 ? '+' : ''}¥${c.profit.toLocaleString()}</span>
+      <span class="d-chip" style="color:var(--amber);">消費 ${c.mins}分</span>
+      <span class="d-chip" style="color:${c.risk <= 10 && !busted ? 'var(--cyan)' : 'var(--danger)'};">警戒 ${busted ? '100%(MARK)' : (c.risk >= 0 ? '+' : '') + c.risk + '%'}</span>
+    `;
+
+    $("fbChatWrap").innerHTML = `
+      <div class="chat-msg player">
+        <div class="chat-sender">あなた</div>
+        <div>${c.playerSay}</div>
+      </div>
+      <div class="chat-msg staff">
+        <div class="chat-sender">👨‍💼 キャリア店員</div>
+        <div>${c.staffReply}</div>
+      </div>
+    `;
+
+    let logHtml = c.log;
+    if (busted) {
+      logHtml += `<br><br><strong style="color:var(--danger);">🚫 【マーク打たれ＆総合判断】店員の端末に要注意フラグが登録され、本日の契約はすべて不可となった…！</strong>`;
+    } else if (outOfTime) {
+      logHtml += `<br><br><strong style="color:var(--danger);">⏰ 19:00 買取屋が閉店！現金化できず本日の遠征は終了…！</strong>`;
+    }
+    $("fbLog").innerHTML = logHtml;
+
+    if (busted || outOfTime || stepIdx >= timeline.length - 1) {
+      $("btnNext").textContent = "🏁 最終結果を見る";
+    } else {
+      $("btnNext").textContent = "次のフェーズへ →";
+    }
+  }
+
+  $("btnNext").addEventListener("click", () => {
+    if (risk >= 100 || minsLeft <= 0 || stepIdx >= timeline.length - 1) {
+      finishRun();
+    } else {
+      stepIdx++;
+      renderPhase();
+    }
+  });
+
+  function pickEnding(busted, outOfTime) {
+    const byId = id => ENDINGS_60.find(e => e.id === id);
+    if (busted) {
+      if (lastTimedOut) return byId("33");
+      if (lastChoiceTitle.includes("買取相場サイト")) return byId("21");
+      if (lastChoiceTitle.includes("CBの話、忘れないで")) return byId("22");
+      if (lastChoiceTitle.includes("テスト端末が必要")) return byId("23");
+      if (lastChoiceTitle.includes("早く手続き進めて")) return byId("24");
+      if (chosenIds.includes("urban") && lastChoiceTitle.includes("サブ弾に切り替え")) return byId("40");
+      if (lastChoiceTitle.includes("サブ弾に切り替え")) return byId("30");
+      if (chosenIds.includes("suburb") && lastChoiceTitle.includes("一括1円とCB満額")) return byId("34");
+      if (lastChoiceTitle.includes("一括1円とCB満額")) return byId("31");
+      if (chosenIds.includes("urban") && lastChoiceTitle.includes("全部外してください")) return byId("35");
+      if (lastChoiceTitle.includes("全部外してください")) return byId("32");
+      if (lastChoiceTitle.includes("CB増額できませんか")) return byId("37");
+      if (interrogationDone) return byId("36");
+      if (chosenIds.includes("short_4") && chosenIds.includes("proxy_3")) return byId("29");
+      if (chosenIds.includes("urban") && chosenIds.includes("short_4")) return byId("25");
+      if (chosenIds.includes("suburb") && chosenIds.includes("short_4")) return byId("26");
+      if (chosenIds.includes("proxy_3")) return byId("39");
+      if (chosenIds.includes("hikari_1")) return byId("38");
+      if (chosenIds.includes("station")) return byId("27");
+      if (chosenIds.includes("carrier_shop")) return byId("28");
+      if (stepIdx >= 5) return byId("41");
+      return byId("42");
+    }
+    if (outOfTime) {
+      if (lastTimedOut) return byId("52");
+      if (risk >= 80) return byId("55");
+      if (chosenIds.includes("proxy_3")) return byId("47");
+      if (chosenIds.includes("suburb") && profit < 60000) return byId("59");
+      if (chosenIds.includes("suburb")) return byId("48");
+      if (chosenIds.includes("urban")) return byId("49");
+      if (chosenIds.includes("station")) return byId("50");
+      if (chosenIds.includes("carrier_shop")) return byId("51");
+      if (interrogationDone) return byId("53");
+      if (profit <= 0) return byId("57");
+      if (profit >= 80000) return byId("46");
+      if (profit >= 40000) return byId("56");
+      return byId("58");
+    }
+    if (!isHardMode && profit >= 150000) return byId("10");
+    if (profit >= 180000 && risk < 50) return byId("01");
+    if (profit >= 150000) {
+      if (risk >= 85) return byId("09");
+      if (chosenIds.includes("suburb")) return byId("02");
+      if (chosenIds.includes("carrier_shop")) return byId("07");
+      if (chosenIds.includes("hikari_1")) return byId("08");
+      if (interrogationDone) return byId("04");
+      if (lastChoiceTitle.includes("CB増額できませんか")) return byId("05");
+      if (minsLeft <= 35) return byId("06");
+      return byId("03");
+    }
+    if (profit >= 100000) {
+      if (interrogationDone) return byId("13");
+      if (chosenIds.includes("urban")) return byId("12");
+      return byId("11");
+    }
+    if (profit >= 50000) {
+      if (lastChoiceTitle.includes("全部「はい」")) return byId("14");
+      return byId("15");
+    }
+    if (profit >= 15000) {
+      if (chosenIds.includes("carrier_shop")) return byId("16");
+      return byId("17");
+    }
+    if (profit >= 0) return byId("18");
+    if (lastChoiceTitle.includes("フリマ")) return byId("19");
+    return byId("20");
+  }
+
+  function finishRun() {
+    showView("viewResult");
+    const busted = risk >= 100;
+    const outOfTime = minsLeft <= 0;
+
+    if (busted) {
+      profit = Math.min(0, profit);
+    } else if (outOfTime) {
+      profit = Math.floor(profit * 0.4);
+    }
+
+    const ending = pickEnding(busted, outOfTime);
+    const grade = ending.grade;
+    const title = ending.title;
+    const desc = ending.desc;
+
+    // Save unlocked ending
+    const unlocked = JSON.parse(localStorage.getItem(LS.endings) || "[]");
+    if (!unlocked.includes(ending.id)) {
+      unlocked.push(ending.id);
+      localStorage.setItem(LS.endings, JSON.stringify(unlocked));
+    }
+    $("dexCountRes").textContent = unlocked.length;
+
+    const cleared = !busted && !outOfTime && profit >= 150000;
+    $("bannerImg").src = ending.img;
+    $("resultHeroImg").src = ending.img;
+    $("resultEndNo").textContent = `ENDING #${ending.id} / 60`;
+    $("resultEndTitle").textContent = title;
+
+    const vBox = $("verdictBox");
+    vBox.className = `verdict-box ${cleared ? 'clear' : (busted || outOfTime ? 'gameover' : 'clear')}`;
+    $("verdictSub").textContent = cleared ? "MISSION CLEAR · 目標15万突破" : (busted || outOfTime ? "SURVIVAL FAILED" : "SURVIVED · 目標未達");
+    $("verdictGrade").textContent = grade;
+    $("verdictGrade").style.color = cleared ? "var(--emerald)" : (busted || outOfTime ? "var(--danger)" : "var(--amber)");
+    $("verdictProfit").textContent = `${profit >= 0 ? "+" : ""}¥${profit.toLocaleString()}`;
+    $("verdictProfit").style.color = profit >= 0 ? "var(--emerald)" : "var(--danger)";
+    $("verdictTitle").textContent = `結末 #${ending.id}：【${title}】`;
+    $("verdictDesc").textContent = desc;
+
+    $("bannerSub").textContent = `ENDING #${ending.id} · ${grade}`;
+    $("bannerTitle").textContent = title;
+    $("shareArea").classList.add("hidden");
+
+    const hist = JSON.parse(localStorage.getItem(LS.history) || "[]");
+    const d = new Date();
+    hist.unshift({
+      date: `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`,
+      grade,
+      title: `#${ending.id} ${title}`,
+      profit,
+      risk,
+      hard: isHardMode
+    });
+    localStorage.setItem(LS.history, JSON.stringify(hist.slice(0, 30)));
+    playTone(cleared ? 880 : 220, 0.14);
+  }
+
+  $("btnShowShare").addEventListener("click", () => {
+    const txt = `【ケーコジ1日サバイバル】\n結末：${$("resultEndNo").textContent}「${$("resultEndTitle").textContent}」\n判定：${$("verdictGrade").textContent} / 💰 純利益：${$("verdictProfit").textContent} / 🚨 警戒度：${risk}%\n#ケーコジ #MNP #ゆうサロン`;
+    $("shareText").value = txt;
+    $("shareArea").classList.remove("hidden");
+    $("shareText").focus();
+    $("shareText").select();
+  });
+
+  $("btnRetry").addEventListener("click", () => startGame(isHardMode));
+  $("btnHome").addEventListener("click", () => {
+    $("bannerImg").src = "hero.png";
+    $("bannerSub").textContent = "HARDCORE MNP SIMULATOR";
+    $("bannerTitle").textContent = "ケーコジ1日サバイバル";
+    showView("viewStart");
+  });
+
+  $("btnStartHard").addEventListener("click", () => startGame(true));
+  $("btnStartPractice").addEventListener("click", () => startGame(false));
+
+  function openDexAndHistory(defaultTab) {
+    const hist = JSON.parse(localStorage.getItem(LS.history) || "[]");
+    const unlocked = JSON.parse(localStorage.getItem(LS.endings) || "[]");
+    const clears = hist.filter(h => h.grade === "S" || h.grade === "SS").length;
+
+    $("dexStats").textContent = `解放済みエンディング：${unlocked.length} / 60 種類`;
+    $("dexList").innerHTML = ENDINGS_60.map(e => {
+      const isOpen = unlocked.includes(e.id);
+      if (!isOpen) {
+        return `
+          <div class="list-row" style="opacity:0.55;">
+            <div>
+              <strong>#${e.id} ???</strong>
+              <div style="font-size:11px; color:var(--muted);">[${e.grade}] 未解放の結末</div>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">🔒</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="list-row" style="gap:10px; align-items:flex-start;">
+          <img src="${e.img}" alt="${e.title}" style="width:52px; height:52px; object-fit:cover; border-radius:8px; flex-shrink:0; border:1px solid var(--border);">
+          <div style="flex:1; min-width:0;">
+            <div><strong style="color:${e.grade === 'SS' || e.grade === 'S' ? 'var(--emerald)' : (e.grade === 'MARKED' || e.grade === 'TIMEUP' ? 'var(--danger)' : 'var(--amber)')};">[${e.grade}]</strong> #${e.id} ${e.title}</div>
+            <div style="font-size:11px; color:var(--muted); line-height:1.4; margin-top:2px;">${e.desc}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    $("historyStats").textContent = `プレイ回数：${hist.length}回 ｜ 目標15万達成（S以上）：${clears}回`;
+    if (!hist.length) {
+      $("historyList").innerHTML = `<div style="text-align:center; padding:20px; color:var(--muted); font-size:13px;">まだ戦績がありません。</div>`;
+    } else {
+      $("historyList").innerHTML = hist.map(h => `
+        <div class="list-row">
+          <div>
+            <strong style="color:${h.grade === 'SS' || h.grade === 'S' ? 'var(--emerald)' : (h.grade === 'MARKED' || h.grade === 'TIMEUP' ? 'var(--danger)' : 'var(--amber)')};">[${h.grade}]</strong>
+            ${h.title}
+            <div style="font-size:11px; color:var(--muted);">${h.date} · ${h.hard ? '激ムズ' : '練習'} · 警戒${h.risk}%</div>
+          </div>
+          <div style="font-weight:900; color:${h.profit >= 0 ? 'var(--emerald)' : 'var(--danger)'};">
+            ${h.profit >= 0 ? '+' : ''}¥${h.profit.toLocaleString()}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (defaultTab === "hist") {
+      $("dexPanel").classList.add("hidden");
+      $("histPanel").classList.remove("hidden");
+      $("tabDex").className = "btn btn-ghost";
+      $("tabHist").className = "btn btn-emerald";
+    } else {
+      $("dexPanel").classList.remove("hidden");
+      $("histPanel").classList.add("hidden");
+      $("tabDex").className = "btn btn-emerald";
+      $("tabHist").className = "btn btn-ghost";
+    }
+    showView("viewHistory");
+  }
+
+  $("btnOpenHistory").addEventListener("click", () => openDexAndHistory("dex"));
+  $("btnOpenDexFromRes").addEventListener("click", () => openDexAndHistory("dex"));
+  $("tabDex").addEventListener("click", () => openDexAndHistory("dex"));
+  $("tabHist").addEventListener("click", () => openDexAndHistory("hist"));
+  $("btnCloseHistory").addEventListener("click", () => showView("viewStart"));
+
+  updateSoundBtn();
+})();
+</script>
+</body>
+</html>
