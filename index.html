@@ -540,8 +540,12 @@
       <button class="btn btn-ghost" id="tabHist" style="padding:8px 4px; font-size:11.5px;">📊 履歴</button>
     </div>
     <div id="rankPanel">
+      <div style="font-size:13px; font-weight:900; margin-bottom:6px;">🏆 全国ランキング TOP30</div>
+      <div id="nationalStats" style="font-size:12px; color:var(--muted); margin-bottom:8px;">全国ランキングを読み込み中...</div>
+      <div id="nationalList" style="display:flex; flex-direction:column; gap:6px; max-height:360px; overflow-y:auto;"></div>
+      <div style="font-size:12.5px; font-weight:900; margin:16px 0 6px; padding-top:12px; border-top:1px solid var(--border-soft);">📱 自分の記録（この端末・TOP10）</div>
       <div id="rankStats" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
-      <div id="rankList" style="display:flex; flex-direction:column; gap:6px; max-height:420px; overflow-y:auto;"></div>
+      <div id="rankList" style="display:flex; flex-direction:column; gap:6px; max-height:300px; overflow-y:auto;"></div>
     </div>
     <div id="dexPanel" class="hidden">
       <div id="dexStats" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
@@ -564,6 +568,120 @@
     sound: "keikoji_surv_sound_v1"
   };
   const GAME_URL = "https://pinkmnp1.github.io/keikoji-survival/";
+  // 全国ランキングAPI（Google Apps Script ウェブアプリ / スプレッドシート ranking シート）
+  const RANK_API = "https://script.google.com/macros/s/AKfycbzkfyjJ38347ZTe_Fvnjd5tugSdssSjyl7kJu2sFlIRCs6kXeDliI2EvZOo48cxq8mFtg/exec";
+
+  // ===== 全国ランキング ⇄ ローカル記録の橋渡し状態 =====
+  let lastRankCtx = { localRank: null, localTotal: 0, national: null, name: "", newBest: false };
+  let rankFetchSeq = 0;
+
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function currentPlayerName() {
+    return (localStorage.getItem(LS.playerName) || "").trim() || "名無しのケーコジ";
+  }
+
+  function setRankBadge(text, color) {
+    const el = $("resultRankBadge");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = color || "var(--amber)";
+  }
+
+  function refreshShare() {
+    const txt = buildShareText();
+    $("btnPostX").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`;
+    $("shareText").value = txt;
+  }
+
+  async function submitNationalScore(payload) {
+    const seq = ++rankFetchSeq;
+    const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 20000) : null;
+    try {
+      const res = await fetch(RANK_API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      const data = JSON.parse(await res.text());
+      if (!data || !data.ok) throw new Error("api_error");
+      if (seq !== rankFetchSeq) return;
+      lastRankCtx.national = { myRank: Number(data.myRank), total: Number(data.total) };
+      const best = lastRankCtx.newBest ? "（自己ベスト更新！）" : "";
+      setRankBadge(`🏆 全国 ${lastRankCtx.national.myRank.toLocaleString()}位 / ${lastRankCtx.national.total.toLocaleString()}人中${best}`, "var(--emerald)");
+      refreshShare();
+      if (Array.isArray(data.top)) renderNationalTop(data.top, data.total, data.myRank);
+    } catch (err) {
+      if (seq !== rankFetchSeq) return;
+      setRankBadge(lastRankCtx.localRank
+        ? `🏆 自己ランキング ${lastRankCtx.localRank}位 / ${lastRankCtx.localTotal}件中（ローカルのみ）`
+        : `🏆 圏外（記録更新ならず）`);
+      refreshShare();
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  async function loadNationalRanking() {
+    const stats = $("nationalStats");
+    const list = $("nationalList");
+    if (!stats || !list) return;
+    stats.textContent = "全国ランキングを読み込み中...";
+    list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--muted); font-size:13px;">⏳ 全国ランキングを集計中...</div>`;
+    try {
+      const res = await fetch(`${RANK_API}?t=${Date.now()}`, { method: "GET", redirect: "follow", cache: "no-store" });
+      const data = JSON.parse(await res.text());
+      if (!data || !data.ok) throw new Error("api_error");
+      renderNationalTop(data.top || [], data.total, lastRankCtx.national ? lastRankCtx.national.myRank : null);
+    } catch (err) {
+      stats.textContent = "全国ランキングに接続できませんでした（通信環境を確認してください）";
+      list.innerHTML = `<div style="text-align:center; padding:16px; color:var(--muted); font-size:12.5px;">📱 下の「自分の記録」はこの端末に保存されたスコアです。</div>`;
+    }
+  }
+
+  function renderNationalTop(top, total, myRank) {
+    const stats = $("nationalStats");
+    const list = $("nationalList");
+    if (!stats || !list) return;
+    if (!top || !top.length) {
+      stats.textContent = "まだ全国記録がありません。1人目の記録を作ろう！";
+      list.innerHTML = "";
+      return;
+    }
+    const t = Number(total) || top.length;
+    stats.textContent = `全国 ${t.toLocaleString()}人 ｜ 純利益の高い順（上位${top.length}件）`;
+    const medals = ["🥇", "🥈", "🥉"];
+    list.innerHTML = top.map((r, idx) => {
+      const rankNo = idx + 1;
+      const badge = idx < 3 ? medals[idx] : `${rankNo}位`;
+      const isMine = !!(myRank && Number(myRank) === rankNo);
+      const profit = Number(r.profit) || 0;
+      const riskVal = Number(r.risk) || 0;
+      const isTop = idx === 0;
+      const style = isMine
+        ? "border-color:rgba(16,185,129,0.55); background:rgba(16,185,129,0.10);"
+        : (isTop ? "border-color:rgba(251,191,36,0.5); background:rgba(251,191,36,0.08);" : "");
+      return `
+          <div class="list-row" style="${style}">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0; flex:1;">
+              <div style="font-size:${idx < 3 ? '18px' : '12px'}; font-weight:900; width:30px; text-align:center; flex-shrink:0; color:var(--amber);">${badge}</div>
+              <div style="min-width:0;">
+                <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(r.name) || '名無しのケーコジ'} <span style="font-size:10.5px; color:var(--muted); font-weight:600;">[${escHtml(r.grade)}]</span>${r.hard ? ' <span style="font-size:10px; color:var(--danger); font-weight:800;">激ムズ</span>' : ''}${isMine ? ' <span style="font-size:10px; color:var(--emerald); font-weight:800;">あなた</span>' : ''}</div>
+                <div style="font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${escHtml(r.endNo)} ${escHtml(r.endTitle)} · 警戒${riskVal}%</div>
+              </div>
+            </div>
+            <div style="font-weight:900; font-size:13.5px; flex-shrink:0; color:${profit >= 0 ? 'var(--emerald)' : 'var(--danger)'};">
+              ${profit >= 0 ? '+' : ''}¥${profit.toLocaleString()}
+            </div>
+          </div>
+        `;
+    }).join("");
+  }
 
   const BASE_PHASES = [
     {
@@ -1386,25 +1504,39 @@
     const myRankIdx = trimmedRank.findIndex(r => r.id === entryId);
     const myRank = myRankIdx >= 0 ? myRankIdx + 1 : null;
     const isNewBest = profit > prevBest;
-    $("resultRankBadge").textContent = myRank
-      ? (isNewBest ? `🏆 ランキング ${myRank}位（自己ベスト更新！）` : `🏆 ランキング ${myRank}位 / ${trimmedRank.length}件中`)
-      : `🏆 圏外（記録更新ならず）`;
+    lastRankCtx = { localRank: myRank, localTotal: trimmedRank.length, national: null, name: pName, newBest: isNewBest };
+    setRankBadge("⏳ 全国ランキング集計中...");
+    refreshShare();
 
-    // Build X post intent URL
-    const shareTxt = buildShareText(myRank);
-    $("btnPostX").href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareTxt)}`;
+    // 全国ランキングへ記録を送信（送信できない場合はローカル順位にフォールバック）
+    submitNationalScore({
+      name: pName,
+      profit,
+      risk,
+      grade,
+      endNo: ending.id,
+      endTitle: title,
+      hard: isHardMode
+    });
 
     playTone(cleared ? 880 : 220, 0.14);
   }
 
-  function buildShareText(rankPos) {
-    const rankLine = rankPos ? `（自己ランキング${rankPos}位）` : "";
+  function buildShareText() {
+    const c = lastRankCtx;
+    let rankLine = "";
+    if (c.national && c.national.myRank) {
+      rankLine = `（${c.name}｜全国${c.national.myRank}位 / ${c.national.total}人中）`;
+    } else if (c.localRank) {
+      rankLine = `（${c.name}｜自己ランキング${c.localRank}位 / ${c.localTotal}件中）`;
+    } else if (c.name) {
+      rankLine = `（${c.name}）`;
+    }
     return `【ケーコジ1日サバイバル】${rankLine}\n結末：${$("resultEndNo").textContent}「${$("resultEndTitle").textContent}」\n判定：${$("verdictGrade").textContent} / 💰 純利益：${$("verdictProfit").textContent} / 🚨 警戒度：${risk}%\n#ケーコジ #MNP #ゆうサロン\n${GAME_URL}`;
   }
 
   $("btnShowShare").addEventListener("click", () => {
-    const txt = buildShareText(null);
-    $("shareText").value = txt;
+    refreshShare();
     $("shareArea").classList.remove("hidden");
     $("shareText").focus();
     $("shareText").select();
@@ -1428,8 +1560,8 @@
     const clears = hist.filter(h => h.grade === "S" || h.grade === "SS").length;
 
     $("rankStats").textContent = ranking.length
-      ? `ハイスコア TOP10（記録数：${ranking.length}件 ｜ 最高純利益：+¥${ranking[0].profit.toLocaleString()}）`
-      : "まだランキング記録がありません。1回プレイすると記録されます！";
+      ? `この端末の自己ベスト TOP10（記録数：${ranking.length}件 ｜ 最高純利益：+¥${ranking[0].profit.toLocaleString()}）`
+      : "この端末にはまだ記録がありません。1回プレイすると記録されます！";
     if (!ranking.length) {
       $("rankList").innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted); font-size:13px;">まだランキング記録がありません。</div>`;
     } else {
@@ -1504,6 +1636,7 @@
     $("tabDex").className = defaultTab === "dex" ? "btn btn-emerald" : "btn btn-ghost";
     $("tabHist").className = defaultTab === "hist" ? "btn btn-emerald" : "btn btn-ghost";
     showView("viewHistory");
+    if (defaultTab === "rank") loadNationalRanking();
   }
 
   const savedPlayerName = localStorage.getItem(LS.playerName);
